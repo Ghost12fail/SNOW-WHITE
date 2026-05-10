@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sea-Forest Hybrid Diary</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Indie+Flower&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --forest-light: #249735;
+            --sea-mix: #e0f2f1; /* Sea-Forest Mixup Color */
+            --ocean-dark: #00796b;
+            --sand: #f4d03f;
+        }
+
+        body  {
+            background: linear-gradient(135deg, #26684a, #8e9ae0);
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Edwardt ITCian Scrip', sans-serif;
+            overflow: hidden;
+        }
+
+        /* 1. Cover Page - Light Forest Color */
+        #login-screen {
+            background: linear-gradient(to bottom, #af8c70 40%, var(--forest-light) 100%);
+            padding: 50px;
+            border-radius: 20px 50px 50px 20px;
+            text-align: center;
+            border: 6px solid white;
+            box-shadow: 20px 20px 60px rgba(0,0,0,0.4);
+            width: 320px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* 2. Interior Page - Sea Forest Mixup */
+        #diary-section {
+            display: none;
+            width: 95%;
+            max-width: 550px;
+            background: linear-gradient(to bottom, #e0f7fa, #d8f3dc); /* Sea-Forest Mix */
+            height: 88vh;
+            border-radius: 20px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+            position: relative;
+            padding: 60px 25px;
+            border: 10px solid var(--ocean-dark);
+            overflow-y: auto;
+            z-index: 20;
+        }
+
+        /* Waves Animation Inside the Page */
+        .inner-wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background: url('https://i.imgur.com/iY979Xp.png');
+            background-size: 500px 50px;
+            opacity: 0.3;
+            pointer-events: none;
+            animation: moveWave 10s linear infinite;
+        }
+        @keyframes moveWave {
+            0% { background-position-x: 0; }
+            100% { background-position-x: 500px; }
+        }
+
+        /* Bees & Butterflies Animation */
+        .fly { position: absolute; font-size: 25px; z-index: 5; animation: floating 5s ease-in-out infinite; }
+        @keyframes floating {
+            0%, 100% { transform: translate(0,0) rotate(0deg); }
+            50% { transform: translate(20px, -40px) rotate(10deg); }
+        }
+
+        h2 { text-align: center; font-family: 'Edwardt ITCian Scrip', cursive; color: var(--ocean-dark); margin: 0; }
+        #clock { text-align: center; font-size: 12px; font-weight: bold; color: #34089b; }
+
+        textarea {
+            width: 100%;
+            height: 180px;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-family: 'Edwardt ITCian Scrip', cursive;
+            font-size: 30px;
+            line-height: 35px;
+            background-image: linear-gradient(#682ec5 1px, transparent 1px);
+            background-size: 100% 35px;
+            resize: none;
+            color: #004d40;
+            margin-top: 10px;
+        }
+
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s; }
+        .btn-main { background: var(--ocean-dark); color: white; }
+        .btn-edit { background: #f39c12; color: white; width: auto; padding: 4px 10px; font-size: 11px; margin-top: 5px; }
+        .btn-music { background: #ff5722; font-size: 12px; color: white; width: auto; display: block; margin: 5px auto; }
+
+        input { padding: 12px; border-radius: 8px; border: 1px solid #ccc; width: 100%; margin-bottom: 15px; text-align: center; }
+
+        .note-card { background: rgba(255,255,255,0.4); padding: 10px; border-radius: 8px; margin-top: 10px; border-left: 4px solid var(--ocean-dark); position: relative; }
+        
+        #settings { margin-top: 30px; padding: 15px; border-top: 2px dashed #999; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <h1 style="font-family: 'Edwardt ITCian Scrip'; color: #521b77;">Sea Forest</h1>
+        <p>🌴 🌊 🐚 👻🤔</p>
+        <input type="password" id="pinInput" placeholder="PIN Daalein">
+        <button class="btn btn-main" onclick="unlock()">Open Forest 🗝️</button>
+    </div>
+
+    <div id="diary-section">
+        <div class="inner-wave"></div>
+        <div class="fly" style="top:5%; left:5%;">🐝</div>
+        <div class="fly" style="bottom:5%;right:5%;">🐝</div>
+        <div class="fly" style="top:10%; left:15%;">🐝</div>
+        <div class="fly" style="top:15%; right:10%; animation-delay:1s;">🦋</div>
+        <div class="fly" style="bottom:20%; left:10%; animation-delay:2s;">🦋</div>
+        <div class="fly" style="bottom:25%; right: 20%; animation-delay: 3s;">🦋</div>
+        
+        <p style="text-align:center; margin:0;">🌴 🥥 🌴</p>
+        <h2>Nature Wishper 👻</h2>
+        <div id="clock"></div>
+        
+        <button class="btn btn-music" id="musicBtn" onclick="toggleMusic()">🎵 Play Nature Music 🌊</button>
+        
+        <button class="btn btn-main" style="background:#7851c0; margin-top:5px;" onclick="startVoice()">🎤 Voice Typing</button>
+        
+        <textarea id="noteInput" placeholder="Likhiye apni yaadein*********....."></textarea>
+        
+        <button class="btn btn-main" onclick="saveNote()">Save Memory 🔒</button>
+        
+        <div id="savedNotes"></div>
+
+        <div id="settings">
+            <b>Security: Password Change</b>
+            <input type="password" id="newPin" placeholder="Naya Password" style="margin-top:5px; height:35px;">
+            <button class="btn btn-main" style="background:#544aac; font-size:12px; padding:5px;" onclick="changePassword()">Update PIN</button>
+        </div>
+
+        <p onclick="location.reload()" style="text-align:center; color:rgb(27, 228, 77); cursor:pointer; font-size:12px; margin-top:20px; font-weight:bold;">Logout</p>
+    </div>
+
+    <audio id="natureSound" loop>
+        <source src="https://www.soundjay.com/nature/sounds/ocean-waves-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const SALT = "sea-forest-hybrid-2026";
+        let editIndex = -1; 
+        const music = document.getElementById('natureSound');
+
+        // Live Date & Time
+        setInterval(() => {
+            document.getElementById('clock').innerText = new Date().toLocaleString();
+        }, 1000);
+
+        function toggleMusic() {
+            if (music.paused) { music.play(); document.getElementById('musicBtn').innerText = "⏸️ Stop Music"; }
+            else { music.pause(); document.getElementById('musicBtn').innerText = "🎵 Play Nature Music 🌊"; }
+        }
+
+        if (!localStorage.getItem('userPin')) localStorage.setItem('userPin', '1234');
+
+        function unlock() {
+            if (document.getElementById('pinInput').value === localStorage.getItem('userPin')) {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('diary-section').style.display = 'block';
+                loadNotes();
+            } else { alert("Galat PIN!"); }
+        }
+
+        function startVoice() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) return alert("Not Supported");
+            const rec = new SpeechRecognition();
+            rec.lang = 'hi-IN';
+            rec.onresult = (e) => { document.getElementById('noteInput').value += e.results[0][0].transcript + " "; };
+            rec.start();
+        }
+
+        function saveNote() {
+            const text = document.getElementById('noteInput').value;
+            if(!text) return;
+            const enc = CryptoJS.AES.encrypt(text, SALT).toString();
+            let data = JSON.parse(localStorage.getItem('sfData') || "[]");
+
+            if(editIndex === -1) {
+                data.unshift({content: enc, time: new Date().toLocaleString()});
+            } else {
+                data[editIndex] = {content: enc, time: new Date().toLocaleString() + " (Edited)"};
+                editIndex = -1;
+            }
+
+            localStorage.setItem('sfData', JSON.stringify(data));
+            document.getElementById('noteInput').value = "";
+            loadNotes();
+        }
+
+        function loadNotes() {
+            const data = JSON.parse(localStorage.getItem('sfData') || "[]");
+            document.getElementById('savedNotes').innerHTML = data.map((n, i) => {
+                const dec = CryptoJS.AES.decrypt(n.content, SALT).toString(CryptoJS.enc.Utf8);
+                return `
+                <div class="note-card">
+                    <small style="color:teal;">${n.time}</small>
+                    <p style="margin:5px 0;">${dec}</p>
+                    <button class="btn-edit" onclick="prepareEdit(${i})">Edit ✏️</button>
+                </div>`;
+            }).join('');
+        }
+
+        function prepareEdit(index) {
+            const data = JSON.parse(localStorage.getItem('sfData'));
+            const dec = CryptoJS.AES.decrypt(data[index].content, SALT).toString(CryptoJS.enc.Utf8);
+            document.getElementById('noteInput').value = dec;
+            editIndex = index;
+            document.getElementById('noteInput').focus();
+            alert("Editing Mode On: Likhne ke baad 'Save Memory' dabayein.");
+        }
+
+        function changePassword() {
+            const pin = document.getElementById('newPin').value;
+            if (pin.length < 4) return alert("Min 4 digit!");
+            localStorage.setItem('userPin', pin);
+            alert("Password Updated!");
+            location.reload();
+        }
+    </script>
+</body>
+</html>
